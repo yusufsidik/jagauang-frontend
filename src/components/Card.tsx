@@ -5,15 +5,18 @@ import { formatCurrency } from '../utils/currency'
 interface CardProps {
     className?: string;
     date: string;
-    category: string;
+    category: {
+        name: string;
+        type: 'pemasukan' | 'pengeluaran';
+    };
     price: number;
-    information: string;
+    information?: string;
 }
 
 export const Card = ({
     className = '',
     date = new Date().toLocaleDateString(),
-    category = "",
+    category = { name: "", type: "pemasukan" },
     price = 25000,
     information = "",
     ...props
@@ -31,14 +34,14 @@ export const Card = ({
             </span>
             <div className='flex justify-between'>
                 <div className='flex gap-2 items-center'>
-                    <h4 className="text-lg font-semibold">
-                        {category}
+                    <h4 className="text-lg font-semibold" style={{ color: category.type === 'pemasukan' ? 'green' : 'red' }}>
+                        {category.name}
                     </h4>
                     <p className="line-clamp-2 text-pretty">
                         {information}
                     </p>
                 </div>
-                <p className="line-clamp-2 text-pretty font-semibold">
+                <p className="line-clamp-2 text-pretty font-semibold" style={{ color: category.type === 'pemasukan' ? 'green' : 'red' }}>
                     {formatCurrency(price)}
                 </p>
             </div>

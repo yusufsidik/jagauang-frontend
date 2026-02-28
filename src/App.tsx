@@ -1,9 +1,10 @@
-// import { Button } from './components/Button'
 import { DocumentPlusIcon } from '@heroicons/react/24/solid';
 import { Button } from './components/Button';
 import { Card } from './components/Card'
 import { useState } from 'react'
+import { Activity } from 'react';
 import Modal from './components/Modal';
+import { useTransactions } from './hooks/useTransactions';
 
 function App() {
 
@@ -69,8 +70,8 @@ function App() {
 
   const [year, setYear] = useState(new Date().getFullYear().toString());
   const [month, setMonth] = useState((new Date().getMonth() + 1).toString());
-
   const [showModal, setShowModal] = useState(false);
+
 
   const handleYearChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     setYear(e.target.value);
@@ -80,10 +81,15 @@ function App() {
     setMonth(e.target.value);
   }
 
+  const { fetchTransactionsByDate, transactions, loading, error } = useTransactions();
+  const transactionsDate = fetchTransactionsByDate(`${year}-${month}`)
+
   return (
     <section className='max-w-md mx-auto relative h-screen'>
-      {showModal && <Modal onClose={() => setShowModal(false)} />}
-      <div className='fixed max-w-md top-0 mx-auto w-full bg-yellow-300 border-b-2 border-black'>
+      <Activity mode={showModal ? "visible" : "hidden"}>
+        <Modal onClose={() => setShowModal(false)} />
+      </Activity>
+      <div className='fixed max-w-md top-0 mx-auto w-full bg-yellow-300 border-2 border-black'>
         <div className='flex justify-center gap-2'>
           <div className='flex gap-2 py-4 justify-end'>
             <label>
@@ -114,14 +120,18 @@ function App() {
           <span className="h-px flex-1 bg-linear-to-l from-transparent to-black"></span>
         </span>
       </div>
+      {loading && <p>Loading...</p>}
+      {error && <p>Error: {error}</p>}
       <div className='flex flex-col gap-4 overflow-y-auto mt-42'>
-        <Card date='2025-04-01' category='Makan' price={25000} information='Makan siang' />
-        <Card date='2025-04-01' category='Makan' price={25000} information='Makan siang' />
-        <Card date='2025-04-01' category='Makan' price={25000} information='Makan siang' />
-        <Card date='2025-04-01' category='Makan' price={25000} information='Makan siang' />
-        <Card date='2025-04-01' category='Makan' price={25000} information='Makan siang' />
-        <Card date='2025-04-01' category='Makan' price={25000} information='Makan siang' />
-        <Card date='2025-04-01' category='Makan' price={25000} information='Makan siang' />
+        {/* {transactionsDate.map((transaction) => (
+          <Card
+            key={transaction._id}
+            date={transaction.date}
+            category={transaction.category}
+            price={transaction.sub_total}
+            information={transaction.information}
+          />
+        ))} */}
       </div>
       <div className='fixed bottom-0 bg-white max-w-md mx-auto w-full'>
         <Button onClick={() => setShowModal(!showModal)} className='absolute bottom-4 right-4'><DocumentPlusIcon className='size-8 font-bold' /></Button>
